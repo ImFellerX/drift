@@ -12,7 +12,7 @@ Scoop up snowballs, build snowmen, and keep an eye on the fox.
 ![Universal](https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-<img src="docs/moonlit-pines.jpg" width="820" alt="Moonlit Pines wallpaper">
+<img src="docs/demo.gif" width="800" alt="Drift demo: snow settling on windows, a snowball being thrown, a window shaken clear, a snowman, the fox, Santa and the snowplough">
 
 </div>
 
@@ -99,6 +99,8 @@ open build/Drift.app
 ```
 
 `./build.sh --zip` also packages `build/Drift.zip` for a release.
+
+`./Tools/make-demo.sh` regenerates `docs/demo.gif`. It runs the real snow engine offscreen over a staged desktop, driven by a script.
 
 ### How it works
 

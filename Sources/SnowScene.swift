@@ -1,6 +1,13 @@
 import SpriteKit
 import AppKit
 
+/// Clock and pointer sources. The app uses the real ones; the demo renderer swaps in scripted ones.
+enum Env {
+    static var now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+    static var mouseLocation: () -> CGPoint = { NSEvent.mouseLocation }
+    static var mouseButtonDown: () -> Bool = { NSEvent.pressedMouseButtons & 1 != 0 }
+}
+
 struct Particle {
     let node: SKSpriteNode
     var p = CGPoint.zero
@@ -118,7 +125,7 @@ final class SnowScene: SKScene {
             clumps.append(Particle(node: n))
         }
         freeClumps = Array((0..<maxClumps).reversed())
-        nextSanta = ProcessInfo.processInfo.systemUptime + Double.random(in: 120...300)
+        nextSanta = Env.now() + Double.random(in: 120...300)
         // Pre-fill the sky so it doesn't start empty.
         for _ in 0..<Int(80 + settings.amount * 500) { spawnFlake(y: CGFloat.random(in: 0...size.height)) }
     }
@@ -354,7 +361,7 @@ final class SnowScene: SKScene {
         let dtRaw = lastTime == 0 ? 1.0 / 60 : currentTime - lastTime
         lastTime = currentTime
         let dt = CGFloat(min(max(dtRaw, 0.001), 1.0 / 20))
-        now = ProcessInfo.processInfo.systemUptime
+        now = Env.now()
         t += dt
 
         syncWindows()
@@ -381,7 +388,7 @@ final class SnowScene: SKScene {
     }
 
     private func updateMouse(_ dt: CGFloat) {
-        let g = NSEvent.mouseLocation
+        let g = Env.mouseLocation()
         let p = CGPoint(x: g.x - screenFrame.minX, y: g.y - screenFrame.minY)
         mouseInside = screenFrame.contains(g)
         let inst = CGVector(dx: (p.x - mouse.x) / dt, dy: (p.y - mouse.y) / dt)
@@ -478,7 +485,7 @@ final class SnowScene: SKScene {
 
     private func updateBalls(_ dt: CGFloat) {
         if let b = held {
-            if NSEvent.pressedMouseButtons & 1 == 0 {
+            if !Env.mouseButtonDown() {
                 // Release: fling with recent pointer velocity.
                 var v = CGVector.zero
                 if let a = mouseSamples.first, let z = mouseSamples.last, z.t - a.t > 0.01 {
@@ -728,6 +735,8 @@ final class SnowScene: SKScene {
         }
     }
 
+    var foxPosition: CGPoint? { fox?.node.position }
+
     func petFox() {
         guard let f = fox else { return }
         f.set(.happy)
@@ -935,7 +944,11 @@ final class SnowScene: SKScene {
     }
 
     override func mouseDown(with event: NSEvent) {
-        let p = event.location(in: self)
+        pointerDown(at: event.location(in: self))
+    }
+
+    /// A click at p (scene coordinates): pick up a snowball, pet the fox, decorate a tree or scoop snow.
+    func pointerDown(at p: CGPoint) {
         if let st = hitStack(p), let top = st.balls.last {
             st.stripDecorations()
             st.balls.removeLast()

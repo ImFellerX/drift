@@ -30,7 +30,7 @@ func ellipse(_ w: CGFloat, _ h: CGFloat, at c: CGPoint = .zero, fill: NSColor) -
     return n
 }
 
-func randf(_ a: CGFloat, _ b: CGFloat) -> CGFloat { CGFloat.random(in: a...b) }
+func randf(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a < b ? CGFloat.random(in: a...b) : a }
 
 enum Textures {
     static let flake = softDot(size: 32, hardness: 0.45)

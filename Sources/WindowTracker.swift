@@ -17,7 +17,7 @@ final class WindowTracker {
     private let myPID = getpid()
 
     func poll() {
-        let now = ProcessInfo.processInfo.systemUptime
+        let now = Env.now()
         guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return }
         let primaryH = NSScreen.screens.first?.frame.height ?? 0
         var out: [TrackedWindow] = []
@@ -39,6 +39,14 @@ final class WindowTracker {
             lastDockPoll = now
             dockFrame = Self.readDockFrame(primaryH: primaryH)
         }
+    }
+
+    /// Supply window and Dock frames directly instead of polling the system (used by the demo renderer).
+    func set(windows: [TrackedWindow], dockFrame: CGRect?, time: TimeInterval) {
+        self.windows = windows
+        self.dockFrame = dockFrame
+        self.time = time
+        generation &+= 1
     }
 
     /// The Dock's icon list frame via Accessibility. nil if not trusted, hidden, or not at the bottom.
